@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -9,7 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Eye, EyeOff, ArrowLeft, Check } from "lucide-react"
+import { Eye, EyeOff, ArrowLeft, Check, Loader2 } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
 
 export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false)
@@ -20,15 +20,64 @@ export default function SignUpPage() {
     password: "",
     confirmPassword: "",
   })
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.id]: e.target.value })
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle sign up logic here
-    console.log("Sign up with:", formData)
+    setError(null)
+
+    // Client-side validation
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match")
+      return
+    }
+
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters")
+      return
+    }
+
+    if (!/\d/.test(formData.password)) {
+      setError("Password must contain at least one number")
+      return
+    }
+
+    if (!/[A-Z]/.test(formData.password)) {
+      setError("Password must contain at least one uppercase letter")
+      return
+    }
+
+    setLoading(true)
+
+    const supabase = createClient()
+
+    const { error } = await supabase.auth.signUp({
+      email: formData.email,
+      password: formData.password,
+      options: {
+        emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/dashboard`,
+        data: {
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          display_name: `${formData.firstName} ${formData.lastName}`,
+        },
+      },
+    })
+
+    if (error) {
+      setError(error.message)
+      setLoading(false)
+      return
+    }
+
+    setSuccess(true)
+    setLoading(false)
   }
 
   const passwordRequirements = [
@@ -36,6 +85,33 @@ export default function SignUpPage() {
     { text: "Contains a number", met: /\d/.test(formData.password) },
     { text: "Contains uppercase letter", met: /[A-Z]/.test(formData.password) },
   ]
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-background to-background" />
+        <Card className="relative bg-card border-border max-w-md w-full">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8 text-green-500" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl font-bold text-foreground">Check Your Email</CardTitle>
+            <CardDescription className="text-muted-foreground">
+              We've sent a confirmation link to <strong>{formData.email}</strong>. Please check your email to verify
+              your account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/signin">
+              <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Back to Sign In</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4 py-12">
@@ -66,6 +142,11 @@ export default function SignUpPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+                  {error}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="firstName" className="text-foreground">
@@ -160,9 +241,16 @@ export default function SignUpPage() {
               <Button
                 type="submit"
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
-                disabled={formData.password !== formData.confirmPassword}
+                disabled={formData.password !== formData.confirmPassword || loading}
               >
-                Create Account
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Creating account...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
               </Button>
             </form>
             <div className="mt-6 text-center text-sm text-muted-foreground">

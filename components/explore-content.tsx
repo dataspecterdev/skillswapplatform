@@ -5,14 +5,16 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Search, Star, Clock, Filter } from "lucide-react"
+import { Search, Star, Clock, Filter, Check } from "lucide-react"
 import { useState } from "react"
+import { useCart } from "@/lib/cart-context"
 
 const categories = ["All", "Academic", "Music", "Tech", "Creative", "Languages", "Sports", "Soft Skills"]
 
 const skills = [
   // Academic Skills
   {
+    id: "calc-tutor",
     name: "Calculus Tutoring",
     category: "Academic",
     provider: "Sarah K.",
@@ -22,6 +24,7 @@ const skills = [
     description: "AP Calculus AB/BC help, derivatives, integrals, and exam prep.",
   },
   {
+    id: "algebra-precalc",
     name: "Algebra & Pre-Calc Help",
     category: "Academic",
     provider: "David L.",
@@ -31,6 +34,7 @@ const skills = [
     description: "Master algebra fundamentals and prepare for calculus.",
   },
   {
+    id: "physics-tutor",
     name: "Physics Tutoring",
     category: "Academic",
     provider: "Nina R.",
@@ -40,6 +44,7 @@ const skills = [
     description: "AP Physics, mechanics, electricity, and problem-solving strategies.",
   },
   {
+    id: "chemistry-help",
     name: "Chemistry Help",
     category: "Academic",
     provider: "Raj P.",
@@ -49,6 +54,7 @@ const skills = [
     description: "General and AP Chemistry, lab concepts, and exam prep.",
   },
   {
+    id: "biology-tutor",
     name: "Biology Tutoring",
     category: "Academic",
     provider: "Lily M.",
@@ -58,6 +64,7 @@ const skills = [
     description: "AP Biology, genetics, ecology, and lab report writing.",
   },
   {
+    id: "essay-writing",
     name: "Essay Writing",
     category: "Academic",
     provider: "Jordan P.",
@@ -67,6 +74,7 @@ const skills = [
     description: "College essay help, thesis development, and editing.",
   },
   {
+    id: "apush-study",
     name: "APUSH Study Sessions",
     category: "Academic",
     provider: "Marcus W.",
@@ -76,6 +84,7 @@ const skills = [
     description: "AP US History review, DBQ practice, and timeline mastery.",
   },
   {
+    id: "statistics-help",
     name: "Statistics Help",
     category: "Academic",
     provider: "Amy C.",
@@ -85,6 +94,7 @@ const skills = [
     description: "AP Statistics, probability, data analysis, and test prep.",
   },
   {
+    id: "study-skills",
     name: "Study Skills Coaching",
     category: "Academic",
     provider: "Tina B.",
@@ -96,6 +106,7 @@ const skills = [
 
   // Music Skills
   {
+    id: "guitar-lessons",
     name: "Guitar Lessons",
     category: "Music",
     provider: "Mike T.",
@@ -105,6 +116,7 @@ const skills = [
     description: "Acoustic and electric guitar for beginners to intermediate.",
   },
   {
+    id: "piano-basics",
     name: "Piano Basics",
     category: "Music",
     provider: "Grace H.",
@@ -114,6 +126,7 @@ const skills = [
     description: "Learn piano fundamentals, chords, and basic music theory.",
   },
   {
+    id: "singing-vocal",
     name: "Singing & Vocal Training",
     category: "Music",
     provider: "Bella S.",
@@ -123,6 +136,7 @@ const skills = [
     description: "Breathing techniques, pitch control, and performance tips.",
   },
   {
+    id: "drums-percussion",
     name: "Drums & Percussion",
     category: "Music",
     provider: "Jake D.",
@@ -132,6 +146,7 @@ const skills = [
     description: "Basic drumming, rhythm patterns, and coordination exercises.",
   },
   {
+    id: "music-theory",
     name: "Music Theory",
     category: "Music",
     provider: "Oliver N.",
@@ -143,6 +158,7 @@ const skills = [
 
   // Tech Skills
   {
+    id: "python-prog",
     name: "Python Programming",
     category: "Tech",
     provider: "Alex M.",
@@ -152,6 +168,7 @@ const skills = [
     description: "Learn Python basics, data structures, and simple projects.",
   },
   {
+    id: "javascript-web",
     name: "JavaScript & Web Dev",
     category: "Tech",
     provider: "Kevin Z.",
@@ -161,6 +178,7 @@ const skills = [
     description: "HTML, CSS, JavaScript fundamentals and building websites.",
   },
   {
+    id: "java-prog",
     name: "Java Programming",
     category: "Tech",
     provider: "Chris L.",
@@ -170,6 +188,7 @@ const skills = [
     description: "AP Computer Science prep, OOP concepts, and algorithms.",
   },
   {
+    id: "uiux-design",
     name: "UI/UX Design Basics",
     category: "Tech",
     provider: "Mia K.",
@@ -179,6 +198,7 @@ const skills = [
     description: "Figma basics, responsive design, and layout principles.",
   },
   {
+    id: "video-editing",
     name: "Video Editing",
     category: "Tech",
     provider: "Tyler R.",
@@ -188,6 +208,7 @@ const skills = [
     description: "CapCut, Premiere basics, YouTube editing, and transitions.",
   },
   {
+    id: "excel-sheets",
     name: "Excel & Google Sheets",
     category: "Tech",
     provider: "Susan W.",
@@ -199,6 +220,7 @@ const skills = [
 
   // Creative Skills
   {
+    id: "photography-basics",
     name: "Photography Basics",
     category: "Creative",
     provider: "Emma L.",
@@ -208,6 +230,7 @@ const skills = [
     description: "Camera settings, composition, and photo editing tips.",
   },
   {
+    id: "digital-art",
     name: "Digital Art & Illustration",
     category: "Creative",
     provider: "Zoe F.",
@@ -217,6 +240,7 @@ const skills = [
     description: "Learn digital drawing, Procreate, and illustration techniques.",
   },
   {
+    id: "graphic-design",
     name: "Graphic Design",
     category: "Creative",
     provider: "Hannah J.",
@@ -226,6 +250,7 @@ const skills = [
     description: "Canva, Photoshop basics, logo design, and poster creation.",
   },
   {
+    id: "drawing-fundamentals",
     name: "Drawing Fundamentals",
     category: "Creative",
     provider: "Leo V.",
@@ -235,6 +260,7 @@ const skills = [
     description: "Sketching, shading, perspective, and portrait basics.",
   },
   {
+    id: "theater-acting",
     name: "Theater & Acting",
     category: "Creative",
     provider: "Maya G.",
@@ -246,6 +272,7 @@ const skills = [
 
   // Language Skills
   {
+    id: "spanish-conv",
     name: "Spanish Conversation",
     category: "Languages",
     provider: "Carlos R.",
@@ -255,6 +282,7 @@ const skills = [
     description: "Practice conversational Spanish with a native speaker.",
   },
   {
+    id: "french-tutor",
     name: "French Tutoring",
     category: "Languages",
     provider: "Sophie D.",
@@ -264,6 +292,7 @@ const skills = [
     description: "French grammar, vocabulary, and conversation practice.",
   },
   {
+    id: "mandarin-chinese",
     name: "Mandarin Chinese",
     category: "Languages",
     provider: "Wei L.",
@@ -275,6 +304,7 @@ const skills = [
 
   // Sports & Wellness
   {
+    id: "basketball-skills",
     name: "Basketball Skills",
     category: "Sports",
     provider: "Derek J.",
@@ -284,6 +314,7 @@ const skills = [
     description: "Shooting drills, dribbling, defense, and game strategy.",
   },
   {
+    id: "tennis-coaching",
     name: "Tennis Coaching",
     category: "Sports",
     provider: "Serena A.",
@@ -293,6 +324,7 @@ const skills = [
     description: "Serve technique, footwork, and match preparation.",
   },
   {
+    id: "soccer-footwork",
     name: "Soccer Footwork",
     category: "Sports",
     provider: "Luis M.",
@@ -302,6 +334,7 @@ const skills = [
     description: "Dribbling, passing, shooting, and fitness drills.",
   },
   {
+    id: "fitness-conditioning",
     name: "Fitness & Conditioning",
     category: "Sports",
     provider: "Sam T.",
@@ -311,6 +344,7 @@ const skills = [
     description: "Bodyweight workouts, stretching, and conditioning routines.",
   },
   {
+    id: "mindfulness-stress",
     name: "Mindfulness & Stress Relief",
     category: "Sports",
     provider: "Ava P.",
@@ -322,6 +356,7 @@ const skills = [
 
   // Soft Skills
   {
+    id: "public-speaking",
     name: "Public Speaking",
     category: "Soft Skills",
     provider: "Brandon C.",
@@ -331,6 +366,7 @@ const skills = [
     description: "Speech writing, delivery, debate practice, and confidence building.",
   },
   {
+    id: "leadership-skills",
     name: "Leadership Skills",
     category: "Soft Skills",
     provider: "Rachel N.",
@@ -340,6 +376,7 @@ const skills = [
     description: "Team management, collaboration, and project leadership.",
   },
   {
+    id: "org-productivity",
     name: "Organization & Productivity",
     category: "Soft Skills",
     provider: "Ian S.",
@@ -349,6 +386,7 @@ const skills = [
     description: "Planners, task apps, calendars, and productivity systems.",
   },
   {
+    id: "financial-literacy",
     name: "Financial Literacy",
     category: "Soft Skills",
     provider: "Jessica H.",
@@ -362,6 +400,8 @@ const skills = [
 export function ExploreContent() {
   const [activeCategory, setActiveCategory] = useState("All")
   const [searchQuery, setSearchQuery] = useState("")
+  const [addedItems, setAddedItems] = useState<Set<string>>(new Set())
+  const { addItem, items } = useCart()
 
   const filteredSkills = skills.filter((skill) => {
     const matchesCategory = activeCategory === "All" || skill.category === activeCategory
@@ -371,6 +411,21 @@ export function ExploreContent() {
       skill.provider.toLowerCase().includes(searchQuery.toLowerCase())
     return matchesCategory && matchesSearch
   })
+
+  const isInCart = (id: string) => items.some((item) => item.id === id)
+
+  const handleAddToCart = (skill: (typeof skills)[0]) => {
+    addItem(skill)
+    setAddedItems((prev) => new Set(prev).add(skill.id))
+    // Reset the "Added" state after 2 seconds
+    setTimeout(() => {
+      setAddedItems((prev) => {
+        const newSet = new Set(prev)
+        newSet.delete(skill.id)
+        return newSet
+      })
+    }, 2000)
+  }
 
   return (
     <>
@@ -428,9 +483,9 @@ export function ExploreContent() {
           </p>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSkills.map((skill, index) => (
+            {filteredSkills.map((skill) => (
               <Card
-                key={index}
+                key={skill.id}
                 className="bg-card border-border hover:border-primary/50 transition-all hover:-translate-y-1"
               >
                 <CardContent className="p-6">
@@ -457,8 +512,25 @@ export function ExploreContent() {
                       <span className="text-xs">{skill.sessions} sessions</span>
                     </div>
                   </div>
-                  <Button className="w-full mt-4 bg-primary hover:bg-primary/90 text-primary-foreground">
-                    Request Session
+                  <Button
+                    className={`w-full mt-4 transition-all ${
+                      addedItems.has(skill.id) || isInCart(skill.id)
+                        ? "bg-green-600 hover:bg-green-700 text-white"
+                        : "bg-primary hover:bg-primary/90 text-primary-foreground"
+                    }`}
+                    onClick={() => handleAddToCart(skill)}
+                    disabled={addedItems.has(skill.id)}
+                  >
+                    {addedItems.has(skill.id) ? (
+                      <>
+                        <Check className="w-4 h-4 mr-2" />
+                        Added to Cart
+                      </>
+                    ) : isInCart(skill.id) ? (
+                      "Add Another Session"
+                    ) : (
+                      "Request Session"
+                    )}
                   </Button>
                 </CardContent>
               </Card>
